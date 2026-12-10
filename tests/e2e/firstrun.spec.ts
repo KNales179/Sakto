@@ -58,6 +58,14 @@ test('the fare sheet drags between three sizes and keeps the last one', async ({
   const details = page.locator('[data-tour="details"]')
   const fields = page.locator('[data-tour="fields"]')
   const dragBy = async (dy: number) => {
+    // The card may still be resizing from the last drag: press where the bar ends up, as a finger would.
+    let last = -1
+    await expect.poll(async () => {
+      const y = (await handle.boundingBox())!.y
+      const still = Math.abs(y - last) < 0.5
+      last = y
+      return still
+    }, { intervals: [120] }).toBe(true)
     const box = (await handle.boundingBox())!
     const x = box.x + box.width / 2, y = box.y + box.height / 2
     await page.mouse.move(x, y)
@@ -104,4 +112,29 @@ test('the language choice says Tagalog', async ({ page }) => {
   await page.goto('/app')
   await page.getByTestId('splash').click()
   await expect(page.getByRole('button', { name: 'Tagalog' })).toBeVisible()
+})
+
+test("after an update, What's new shows once, and Settings lists every update with the version", async ({ page }) => {
+  await openApp(page)
+  // This phone last saw the first release's notes: the next open is "after an update".
+  await page.evaluate(() => localStorage.setItem('sakto.seenVersion', '1.0.0'))
+  await page.reload()
+  const news = page.getByRole('dialog', { name: /^What's new · v\d+\.\d+\.\d+$/ })
+  await expect(news).toBeVisible({ timeout: 30_000 })
+  await expect(news).toContainText('v1.1.0') // everything missed, not just the newest
+  await expect(news).not.toContainText('v1.0.0')
+  await page.getByRole('button', { name: 'Got it' }).click()
+  await expect(news).toHaveCount(0)
+
+  await page.reload()
+  await expect(page.getByText('Where to?')).toBeVisible({ timeout: 30_000 })
+  await page.waitForTimeout(800)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(page.getByText(/^Sakto \d+\.\d+\.\d+ · built/)).toBeVisible()
+  await page.getByRole('button', { name: "What's new →" }).click()
+  const all = page.getByRole('dialog', { name: "What's new" })
+  await expect(all).toContainText('v1.0.0')
+  await expect(all).toContainText('Sakto is here')
 })

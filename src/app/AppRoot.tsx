@@ -12,6 +12,8 @@ import { Settings } from './Settings.tsx'
 import { LanguageStep, PackStep } from './Setup.tsx'
 import { Tour, WelcomeCard } from './Tour.tsx'
 import { markTourSeen, tourSeen } from './tour.ts'
+import { markVersionSeen, releasesOnOpen } from './changelog.ts'
+import { WhatsNew } from './WhatsNew.tsx'
 
 export default function AppRoot() {
   const { t } = useI18n()
@@ -26,6 +28,8 @@ export default function AppRoot() {
   // The tour is offered once, on the map, after the first setup; Settings can start it again.
   const [offerTour, setOfferTour] = useState(() => !tourSeen())
   const [touring, setTouring] = useState(false)
+  // After an update, once: what changed since this phone last opened Sakto (a new rider gets the welcome instead).
+  const [news, setNews] = useState(() => releasesOnOpen(undefined, tourSeen()))
   const endOffer = () => {
     markTourSeen()
     setOfferTour(false)
@@ -122,6 +126,16 @@ export default function AppRoot() {
         />
       )}
       {touring && <Tour onClose={() => setTouring(false)} />}
+      {news.length > 0 && !offerTour && ready && mapReady && !splash && !settings && !touring && (
+        <WhatsNew
+          releases={news}
+          popup
+          onClose={() => {
+            markVersionSeen()
+            setNews([])
+          }}
+        />
+      )}
 
       {splash && <Splash ready={splashReady} onDone={() => setSplash(false)} />}
     </>

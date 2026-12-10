@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Copyright, DisclaimerList, FeedbackForm, MadeBy } from '../app/About.tsx'
+import { APP_VERSION } from '../app/changelog.ts'
 import { FareTable } from '../app/FareCard.tsx'
 import { applyPose, REST_TILT } from '../brand/coin.ts'
 import { LogoMark, type LogoParts } from '../brand/LogoMark.tsx'
@@ -88,7 +89,7 @@ export default function PublicPage() {
     else document.getElementById('install')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }
   const date = formatDate(S.checked, lang)
-  const details = { 'App version': formatDateTime(__APP_BUILT__, 'en'), From: 'public page', Language: lang }
+  const details = { 'App version': `${APP_VERSION} (built ${formatDateTime(__APP_BUILT__, 'en')})`, From: 'public page', Language: lang }
 
   return (
     <div className="min-h-full bg-bg text-ink">
@@ -189,22 +190,8 @@ export default function PublicPage() {
             {t('sourceLink')}
           </a>
         </p>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {(
-            [
-              ['penOvercharge', t('penOverchargeDetail')],
-              ['penPassengers', '₱500'],
-              ['penNoMatrix', '₱500'],
-            ] as const
-          ).map(([k, v]) => (
-            <div key={k} className="rounded-2xl bg-panel p-4 text-[15px]">
-              <p className="font-semibold">{t(k)}</p>
-              <p className="text-ink/70">{v}</p>
-            </div>
-          ))}
-        </div>
-        <p className="text-[15px]">
-          {t('hotline')}: {S.hotlines.join(' / ')}
+        <p className="rounded-2xl bg-panel p-4 text-[15px]">
+          {t('reportDriver')} {t('hotline')}: {S.hotlines.join(' / ')}
         </p>
       </Section>
 
@@ -278,7 +265,10 @@ export default function PublicPage() {
               {t('feedbackTitle')}
             </a>
           </div>
-          <p className="max-w-xs text-sm text-ink/65 sm:text-right">{t('osmCredit')}</p>
+          <div className="flex max-w-xs flex-col gap-1 text-sm text-ink/65 sm:text-right">
+            <p>{t('osmCredit')}</p>
+            <p>{t('versionShort', { version: APP_VERSION })}</p>
+          </div>
         </div>
         <Copyright className="border-t border-line/60 px-6 py-4 text-center text-xs text-ink/65" />
       </footer>

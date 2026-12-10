@@ -6,9 +6,11 @@ import { useI18n } from '../i18n/index.tsx'
 import { formatBytes, formatDate, formatDateTime } from '../i18n/format.ts'
 import { packBytes, type PackManifest } from '../pack/store.ts'
 import { Copyright, DisclaimerList, FeedbackForm, MadeBy } from './About.tsx'
+import { APP_VERSION, RELEASES } from './changelog.ts'
 import { SourceSheet } from './FareCard.tsx'
 import { Manual } from './Tour.tsx'
 import { Segmented } from './ui.tsx'
+import { WhatsNew } from './WhatsNew.tsx'
 
 export function Settings({ manifest, onBack, onTour, update, remove }: {
   manifest: PackManifest | null
@@ -20,10 +22,11 @@ export function Settings({ manifest, onBack, onTour, update, remove }: {
   const { t, lang, setLang } = useI18n()
   const [upd, setUpd] = useState<{ kind: 'idle' } | { kind: 'checking' } | { kind: 'loading'; p: number } | { kind: 'msg'; text: string; error?: boolean }>({ kind: 'idle' })
   const [source, setSource] = useState(false)
+  const [news, setNews] = useState(false)
   const ids = { feedback: useId(), disclaimer: useId(), manual: useId() }
   // Under every report, in English for whoever reads it: which build and which Lucena map the phone has.
   const details = {
-    'App version': formatDateTime(__APP_BUILT__, 'en'),
+    'App version': `${APP_VERSION} (built ${formatDateTime(__APP_BUILT__, 'en')})`,
     'Lucena map': manifest ? `v${manifest.version}, ${formatDate(manifest.builtAt, 'en')}` : 'not downloaded',
     Language: lang,
   }
@@ -96,9 +99,12 @@ export function Settings({ manifest, onBack, onTour, update, remove }: {
               <button type="button" onClick={() => setSource(true)} className="text-left font-medium text-blue">
                 {t('sourceTitle')} →
               </button>
+              <button type="button" onClick={() => setNews(true)} className="text-left font-medium text-blue">
+                {t('whatsNew')} →
+              </button>
               <MadeBy className="border-t border-line pt-3" />
               <p className="text-xs text-ink/65">{t('osmCredit')}</p>
-              <p className="text-xs text-ink/65">{t('appVersion', { date: formatDateTime(__APP_BUILT__, lang) })}</p>
+              <p className="text-xs text-ink/65">{t('appVersion', { version: APP_VERSION, date: formatDateTime(__APP_BUILT__, lang) })}</p>
             </div>
           </section>
           </div>
@@ -125,6 +131,7 @@ export function Settings({ manifest, onBack, onTour, update, remove }: {
         <Copyright className="text-center text-xs text-ink/65" />
       </div>
       {source && <SourceSheet onClose={() => setSource(false)} />}
+      {news && <WhatsNew releases={RELEASES} onClose={() => setNews(false)} />}
     </div>
   )
 }

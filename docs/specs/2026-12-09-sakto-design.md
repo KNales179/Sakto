@@ -374,20 +374,14 @@ Each result says what the place is and where, so branches with one name can be t
 - `rows` (regular / special × full / discounted)
 - `source`: ordinance number and series, year passed, publisher, date checked, URL
 
-**Penalties** (FM2, FM3), shown on the public page and in the source details:
-
-| Violation | Penalty |
-|---|---|
-| Overcharging (*labis na paniningil*) | 1st offense: ₱500 · 2nd: ₱1,000 and a 7-day franchise suspension · 3rd and later: the franchise is cancelled |
-| Too many passengers (*labis na pasahero*) | ₱500 |
-| No fare matrix posted (*kawalan ng nakapaskil na taripa*) | ₱500 |
+**Reporting a driver:** the app does not list the drivers' penalties. The public page and the source details carry one note instead: if a rider is overcharged, the tricycle carries too many passengers, or no fare matrix is posted, they can report the driver to the TFRO, followed by the hotline.
 
 **In the app:**
 - The fare card has a **Regular / Special trip** switch. Regular is the default and is labelled "per passenger".
 - A small "Which one?" opens the regular vs special explanation above.
 - The source details show:
   - the ordinance
-  - the penalties
+  - the note on reporting a driver to the TFRO
   - the TFRO hotline exactly as printed on the matrix: 0939 547 1681 / 0968 447 0556
   - the link to the post
 
@@ -487,6 +481,14 @@ Re-running them updates the pack. Adding a town later means adding its boundary 
 - the bottom sheet's movement
 
 All of it has reduced-motion fallbacks.
+
+## Versions and What's new
+
+Same as FiCo and Resolve. The release notes live in src/app/changelog.ts, newest first, in English and Tagalog; the newest entry is the app version, and package.json's version must match (a test checks).
+
+- Every update gets a new entry at the top: x.y.Z for fixes and wording, x.Y.0 for something a rider would notice, X.0.0 for a big change such as a second city. Notes are written for riders, not about the code.
+- After an update, the map shows a "What's new" card once per phone with every release that phone missed. A new rider gets the welcome card instead and starts on the current version; a phone from before release notes existed sees just the current release.
+- Settings shows "Sakto 1.3.0 · built <date>" and a "What's new" link listing every release. The public page footer shows the version. Reports carry the version too.
 
 ## Stack (decided)
 

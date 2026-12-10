@@ -248,18 +248,8 @@ export function SourceSheet({ onClose }: { onClose: () => void }) {
         </div>
         <p className="text-sm">{t('roundingNote')}</p>
         <FareTable />
-        <div>
-          <h3 className="mb-1 font-semibold">{t('penalties')}</h3>
-          <dl className="text-sm">
-            <dt className="font-medium">{t('penOvercharge')}</dt>
-            <dd className="mb-1.5 text-ink/70">{t('penOverchargeDetail')}</dd>
-            <dt className="font-medium">{t('penPassengers')}</dt>
-            <dd className="mb-1.5 text-ink/70">₱500</dd>
-            <dt className="font-medium">{t('penNoMatrix')}</dt>
-            <dd className="text-ink/70">₱500</dd>
-          </dl>
-        </div>
         <p className="text-sm">
+          {t('reportDriver')}{' '}
           {t('hotline')}:{' '}
           {s.hotlines.map((h, i) => (
             <span key={h}>
