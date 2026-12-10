@@ -49,24 +49,55 @@ test('the map starts flat, and the tilt choice is remembered', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Tilt the map' })).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 })
 })
 
-test('fare details fold down to the fare and distance, and stay folded', async ({ page }) => {
+test('the fare sheet drags between three sizes and keeps the last one', async ({ page }) => {
   await openApp(page)
   await pick(page, 'From', 'perez park', /^Perez Park/)
   await pick(page, 'To', 'sm city', /^SM City Lucena/)
   await expect(page.getByText(/km by road/)).toBeVisible({ timeout: 30_000 })
-  await expect(page.getByText('First 2 km')).toBeVisible()
-  const toggle = page.getByRole('button', { name: 'Hide details' })
-  const region = page.locator(`#${await toggle.getAttribute('aria-controls')}`)
-  await toggle.click()
-  await expect(page.getByRole('button', { name: 'Details', exact: true })).toHaveAttribute('aria-expanded', 'false')
-  await expect.poll(async () => (await region.boundingBox())?.height).toBeLessThan(1)
-  await expect(region).toHaveAttribute('inert')
+  const handle = page.locator('[data-tour="handle"]')
+  const details = page.locator('[data-tour="details"]')
+  const fields = page.locator('[data-tour="fields"]')
+  const dragBy = async (dy: number) => {
+    const box = (await handle.boundingBox())!
+    const x = box.x + box.width / 2, y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    for (let i = 1; i <= 10; i++) await page.mouse.move(x, y + (dy * i) / 10)
+    await page.waitForTimeout(150) // stop before letting go, so it's a drag, not a flick
+    await page.mouse.up()
+  }
+  const height = async (l: typeof fields) => (await l.evaluate((e) => e.parentElement!.getBoundingClientRect().height))
+
+  // Full: details and From/To show.
+  await expect(details).toHaveAttribute('aria-expanded', 'true')
+  await expect(handle).toHaveAccessibleName('Show less')
+
+  // Drag down once: the details fold, From and To stay.
+  await dragBy(100)
+  await expect(details).toHaveAttribute('aria-expanded', 'false')
+  await expect.poll(() => height(fields)).toBeGreaterThan(40)
+
+  // Down again: only the fare is left.
+  await dragBy(100)
+  await expect(handle).toHaveAccessibleName('Show everything')
+  await expect.poll(() => height(fields)).toBeLessThan(1)
   await expect(page.getByText(/^₱\d+\.\d\d$/).first()).toBeVisible()
   await expect(page.getByText(/km by road/)).toBeVisible()
+
+  // It stays that small next time.
   await page.reload()
   await pick(page, 'From', 'perez park', /^Perez Park/)
   await pick(page, 'To', 'sm city', /^SM City Lucena/)
-  await expect(page.getByRole('button', { name: 'Details', exact: true })).toHaveAttribute('aria-expanded', 'false', { timeout: 30_000 })
+  await expect(page.locator('[data-tour="handle"]')).toHaveAccessibleName('Show everything', { timeout: 30_000 })
+
+  // A long drag up brings everything back; the arrow keys step too.
+  await dragBy(-300)
+  await expect(details).toHaveAttribute('aria-expanded', 'true')
+  await handle.focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(details).toHaveAttribute('aria-expanded', 'false')
+  await page.keyboard.press('ArrowUp')
+  await expect(details).toHaveAttribute('aria-expanded', 'true')
 })
 
 test('the language choice says Tagalog', async ({ page }) => {

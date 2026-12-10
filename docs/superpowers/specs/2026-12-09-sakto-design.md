@@ -23,7 +23,7 @@ Success means the app does three things:
 - A fair tricycle fare for any trip inside Lucena City, worked out from the road route, not a straight line.
 - Fully offline after a one-time download of the Lucena pack. Nothing the app does needs a connection after that.
 - A 3D map that can tilt, as in Resolve UK. Since 2026-12-11 (owner) it starts flat; a round button on the right side of the map tilts it (pitch 55°, bearing −17°) and back, and the choice is saved on the phone (`sakto.tilt`).
-- The breakdown of the fare is one tap away. It shows by default; "Hide details" folds the card to the fare and the distance (owner, 2026-12-11), and the choice is saved (`sakto.fare-details`). The breakdown has:
+- The breakdown of the fare is one tap away. With a route showing, the sheet has three sizes (owner, 2026-12-11), set by dragging the bar on top of it: **everything**; **less** (details folded, From and To still showing); and **just the fare** (fare, distance, charged-as tag, Clear and Start trip). Down shrinks it and up grows it. A drag past 60 px or a quick flick moves one size, and a long drag moves two. A tap on the bar steps down, and from the smallest back to everything; the arrow keys step. "Details" / "Hide details" on the card switches between everything and less. The size is saved (`sakto.sheet`; the older `sakto.fare-details` = hidden is read as less), and the map re-frames the route when it changes. The breakdown has:
   - the base fare and the distance it covers
   - the rate per km after that, and the number of km charged
   - the 20% discount for students, seniors and PWDs, when it is switched on

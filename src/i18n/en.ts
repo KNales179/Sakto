@@ -249,6 +249,9 @@ export const en = {
   tiltMap: 'Tilt the map',
   hideDetails: 'Hide details',
   showDetails: 'Details',
+  sheetLess: 'Show less',
+  sheetSmall: 'Show just the fare',
+  sheetFull: 'Show everything',
 
   // Welcome, tour and manual
   welcomeTitle: 'Welcome to Sakto',
@@ -273,7 +276,7 @@ export const en = {
   tour6Title: 'Settings and help',
   tour6Body: 'Language, the Lucena map, Report & feedback, and How Sakto works, where you can take this tour again.',
   tour7Title: "You're all set",
-  tour7Body: 'When a route shows, the fare is on top. Tap Hide details to keep just the fare and the distance, and pick another road if the driver takes one.',
+  tour7Body: 'When a route shows, the fare is on top. Drag the bar on top of the card down to see less, down again for just the fare, and up to see everything.',
   manualTitle: 'How Sakto works',
   manualTour: 'Take the tour again',
   man1q: 'How do I check a fare?',
@@ -286,8 +289,8 @@ export const en = {
   man4a: 'Under the fare, Sakto lists up to two other roads with their own fares. Tap one in the list or on the map to price it.',
   man5q: 'How does trip mode work?',
   man5a: 'Tap Start trip when you get on and End trip when you get off. Sakto measures the ride by GPS, tells you if it leaves the planned road, and compares the fare with the plan.',
-  man6q: 'How do I tilt the map or hide the details?',
-  man6a: "The button on the map's right side tilts it into 3D and back. Hide details on the fare keeps just the fare and the distance. Sakto remembers both.",
+  man6q: 'How do I tilt the map or make the fare card smaller?',
+  man6a: "The button on the map's right side tilts it into 3D and back. Drag the bar on top of the fare card down (or tap it) for less: first the details fold away, then From and To, leaving just the fare. Drag it up for more. Sakto remembers both.",
   man7q: 'Does it need internet?',
   man7a: "Only once, to download Lucena. After that the map, routes, fares and GPS all work with no signal. Updates download quietly when you're online.",
 }

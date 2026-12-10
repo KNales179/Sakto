@@ -9,6 +9,7 @@ import { useI18n } from '../i18n/index.tsx'
 import { formatDate, formatPeso } from '../i18n/format.ts'
 import { prefersReducedMotion } from '../lib/installed.ts'
 import type { WayToGo } from '../routing/router-client.ts'
+import { storedStage } from './sheet.ts'
 import { Modal, Segmented, Switch } from './ui.tsx'
 
 const TABLE = LUCENA_2914
@@ -28,37 +29,23 @@ export function useFareSwitches(): FareSwitches {
   return { trip, discounted, setTrip, setDiscounted }
 }
 
-/** Whether the card shows its details (roads, switches, breakdown, source) or only the fare and the distance.
- *  Remembered on the phone, so a rider who folds them away keeps them folded. */
-const DETAILS_KEY = 'sakto.fare-details'
-export function detailsOpen(storage: Storage | undefined = globalThis.localStorage): boolean {
-  try {
-    return storage?.getItem(DETAILS_KEY) !== 'hidden'
-  } catch {
-    return true
-  }
-}
-export function storeDetailsOpen(open: boolean, storage: Storage | undefined = globalThis.localStorage): void {
-  try {
-    storage?.setItem(DETAILS_KEY, open ? 'shown' : 'hidden')
-  } catch {
-    /* private mode */
-  }
-}
-
 export const priceOf = (distanceM: number, s: Pick<FareSwitches, 'trip' | 'discounted'>) => fareBreakdown(TABLE, distanceM, s.trip, s.discounted).total
 
 /**
  * `planned`: after a planned trip, the planned route's length in metres, to compare the fare with.
  * `ways`: the roads the driver may take (more than one), `way` the one this card prices, `onWay` to pick another.
+ * `open` / `onOpen`: whether the details (roads, switches, breakdown, source) show, when the sheet around the card
+ * decides it (see sheet.ts). Without them the card keeps its own choice, starting from the sheet's last size.
  */
-export function FareCard({ distanceM, switches, planned, ways, way = 0, onWay, children }: {
+export function FareCard({ distanceM, switches, planned, ways, way = 0, onWay, open: openProp, onOpen, children }: {
   distanceM: number
   switches: FareSwitches
   planned?: number
   ways?: WayToGo[]
   way?: number
   onWay?: (i: number) => void
+  open?: boolean
+  onOpen?: (open: boolean) => void
   children?: ReactNode
 }) {
   const { t, lang } = useI18n()
@@ -70,12 +57,10 @@ export function FareCard({ distanceM, switches, planned, ways, way = 0, onWay, c
   const diff = p ? Math.round((b.total - p.total) * 100) / 100 : 0
   const amount = useRef<HTMLSpanElement>(null)
   const shown = useRef({ v: 0 })
-  const [open, setOpen] = useState(detailsOpen)
+  const [ownOpen, setOwnOpen] = useState(() => storedStage() === 'full')
+  const open = openProp ?? ownOpen
   const detailsId = useId()
-  const toggle = () => {
-    storeDetailsOpen(!open)
-    setOpen(!open)
-  }
+  const toggle = () => (onOpen ? onOpen(!open) : setOwnOpen(!open))
 
   useEffect(() => {
     const el = amount.current!

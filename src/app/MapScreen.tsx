@@ -26,6 +26,7 @@ import { TripTracker } from '../trip/track.ts'
 import { FareCard, priceOf, useFareSwitches } from './FareCard.tsx'
 import { gpsAfterError, SLOW_FIX_MS, useLocation, useWakeLock, type TripGps } from './location.ts'
 import { PlaceIcon } from './PlaceIcon.tsx'
+import { stageAfterDrag, stageStep, storedStage, storeStage, type Stage } from './sheet.ts'
 import { storedTilt, storeTilt, viewFor } from '../map/tilt.ts'
 import { GearIcon, IconButton, MoonIcon, SunIcon, SwapIcon, Switch, TiltIcon } from './ui.tsx'
 
@@ -117,6 +118,12 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
   const [start, setStart] = useState<Point | null>(null)
   const [end, setEnd] = useState<Point | null>(null)
   const [outcome, setOutcome] = useState<RouteOutcome | null>(null)
+  // The fare sheet's size: everything, the fare with From and To, or just the fare. Remembered on the phone.
+  const [stage, setStageNow] = useState<Stage>(storedStage)
+  const setStage = useCallback((s: Stage) => {
+    setStageNow(s)
+    storeStage(s)
+  }, [])
   const [routeError, setRouteError] = useState<string | null>(null)
   const [slow, setSlow] = useState(false)
   const [mode, setMode] = useState<Mode>({ kind: 'plan' })
@@ -439,6 +446,21 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
     }
   }, [start, end, router, mode.kind, setLine, fit])
 
+  // ---- the sheet's size ----
+  // Only a priced route has sizes; "Where to?", a trip and its result always show in full.
+  const sized = mode.kind === 'plan' && outcome?.kind === 'route' && !slow
+  const fieldsFolded = sized && stage === 'small'
+  // When the sheet changes size, frame the route again in the map it leaves showing.
+  const framedStage = useRef(stage)
+  useEffect(() => {
+    if (framedStage.current === stage) return
+    framedStage.current = stage
+    if (!sized || outcome?.kind !== 'route') return
+    const coords = outcome.options.flatMap((w) => w.coords)
+    const timer = setTimeout(() => fit(coords), 320) // after the fold's 300 ms
+    return () => clearTimeout(timer)
+  }, [stage, sized, outcome, fit])
+
   // ---- the sheet rises in ----
   useLayoutEffect(() => {
     if (!prefersReducedMotion()) gsap.from(sheet.current, { yPercent: 110, duration: 0.6, ease: 'power3.out', delay: 0.15 })
@@ -506,7 +528,7 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
         ref={sheet}
         className={`absolute inset-x-0 bottom-0 z-10 mx-auto ${mode.kind === 'plan' && outcome?.kind === 'route' ? 'max-h-[60dvh]' : 'max-h-[72dvh]'} w-full max-w-lg overflow-y-auto rounded-t-[26px] bg-panel px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgb(0_0_0/0.14)] sm:bottom-3 sm:rounded-[26px]`}
       >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" />
+        <SheetHandle sheet={sheet} stage={stage} onStage={setStage} active={sized} />
         {mode.kind === 'trip' ? (
           <TripPanel meter={mode.meter} plan={mode.plan} router={router} onLine={(c) => setLine(c, false)} onFollow={(at) => mapRef.current?.easeTo({ center: at, duration: 600, offset: followOffset(sheet.current ? innerHeight - sheet.current.getBoundingClientRect().top : 0) })} onEnd={(d, path) => {
             const plan = mode.plan
@@ -528,6 +550,9 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
         ) : (
           <div className="flex flex-col gap-3">
             {!(outcome?.kind === 'route') && <h2 className="font-display text-lg font-semibold">{t('whereTo')}</h2>}
+            {/* At the smallest size From and To fold away, leaving just the fare. */}
+            <div inert={fieldsFolded} className={`grid transition-[grid-template-rows,margin] duration-300 ease-out motion-reduce:transition-none ${fieldsFolded ? '-mb-3 grid-rows-[0fr]' : 'grid-rows-[1fr]'}`}>
+            <div className={`min-h-0 ${fieldsFolded ? 'overflow-hidden' : ''}`}>
             <div data-tour="fields" className="relative flex flex-col gap-2">
               <SearchField which="start" tone="blue" label={t('from')} value={start} placeholder={t('fromPlaceholder')} search={search} onPick={(p) => pickPlace('start', p)} from={searchFrom('start', start?.at ?? null, gpsAt)} mapCenter={mapCenter} onListChange={onListChange} />
               <SearchField which="end" tone="red" label={t('to')} value={end} placeholder={t('toPlaceholder')} search={search} onPick={(p) => pickPlace('end', p)} from={searchFrom('end', start?.at ?? null, gpsAt)} mapCenter={mapCenter} onListChange={onListChange} />
@@ -543,6 +568,8 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
                 </button>
               )}
             </div>
+            </div>
+            </div>
             {!start && <p className="text-sm text-ink/65">{t('tapStart')}</p>}
             {start && !end && <p className="text-sm text-ink/65">{t('tapEnd')}</p>}
             {slow && <ProgressRow busy progress={null} title={t('findingRoute')} />}
@@ -551,7 +578,7 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
               <p className="rounded-2xl bg-red/10 px-3.5 py-2.5 text-sm text-ink">{t(outcome.kind === 'outside' ? 'outside' : outcome.kind === 'no-road' ? 'noRoad' : 'noRoute')}</p>
             )}
             {outcome?.kind === 'route' && !slow && (
-              <FareCard distanceM={chosen.distanceM} switches={switches} ways={ways} way={way} onWay={(i) => chooseWay.current(i)}>
+              <FareCard distanceM={chosen.distanceM} switches={switches} ways={ways} way={way} onWay={(i) => chooseWay.current(i)} open={stage === 'full'} onOpen={(o) => setStage(o ? 'full' : 'less')}>
                 <div className="flex gap-2">
                   <button type="button" onClick={clear} className="rounded-full bg-bg px-5 py-3 font-medium">
                     {t('clearTrip')}
@@ -649,7 +676,7 @@ function SearchField({ which, tone, label, value, placeholder, search, onPick, f
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 && active < results.length ? `${listId}-${active}` : undefined}
-          value={editing ? q : (value?.label ?? '')}
+          value={editing ? q : value ? (value.kind === 'map' ? t('pinnedPoint') : value.kind === 'gps' ? t('myLocation') : value.label) : ''}
           onChange={(e) => {
             setQ(e.target.value)
             setDismissed(false)
@@ -813,5 +840,83 @@ function TripPanel({ meter, plan, router, onLine, onFollow, onEnd }: { meter: bo
         {t(meter ? 'stopMeter' : 'endTrip')}
       </button>
     </div>
+  )
+}
+
+/**
+ * The bar on top of the sheet. Drag it down for less, up for more; a tap steps down a size, and from the smallest
+ * back to everything. The arrow keys step too. Before there's a route it's just the bar.
+ */
+function SheetHandle({ sheet, stage, onStage, active }: { sheet: React.RefObject<HTMLDivElement | null>; stage: Stage; onStage: (s: Stage) => void; active: boolean }) {
+  const { t } = useI18n()
+  const drag = useRef<{ y: number; lastY: number; lastT: number; v: number; moved: boolean } | null>(null)
+  const dragged = useRef(false) // a drag ends in a click too; that click shouldn't also step
+  if (!active) return <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" />
+
+  const follow = (dy: number) => {
+    const el = sheet.current
+    if (!el) return
+    el.style.transition = 'none'
+    // Down follows the finger; up gives a little, since the sheet is only as tall as what's in it.
+    el.style.transform = `translateY(${dy > 0 ? dy : dy / 4}px)`
+  }
+  const settle = () => {
+    const el = sheet.current
+    if (!el) return
+    el.style.transition = prefersReducedMotion() ? '' : 'transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1)'
+    el.style.transform = ''
+  }
+  const next = stage === 'small' ? 'full' : stageStep(stage, 'smaller')
+  const label = t(next === 'full' ? 'sheetFull' : next === 'less' ? 'sheetLess' : 'sheetSmall')
+
+  return (
+    <button
+      type="button"
+      data-tour="handle"
+      aria-label={label}
+      title={label}
+      className="-mx-4 -mt-3 mb-1 flex h-8 w-[calc(100%+2rem)] cursor-grab touch-none items-center justify-center rounded-t-[26px] select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue active:cursor-grabbing"
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        dragged.current = false
+        drag.current = { y: e.clientY, lastY: e.clientY, lastT: e.timeStamp, v: 0, moved: false }
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current
+        if (!d) return
+        const dt = Math.max(1, e.timeStamp - d.lastT)
+        d.v = (e.clientY - d.lastY) / dt
+        d.lastY = e.clientY
+        d.lastT = e.timeStamp
+        if (Math.abs(e.clientY - d.y) > 6) d.moved = true
+        if (d.moved) follow(e.clientY - d.y)
+      }}
+      onPointerUp={(e) => {
+        const d = drag.current
+        drag.current = null
+        if (!d?.moved) return
+        dragged.current = true
+        settle()
+        onStage(stageAfterDrag(stage, e.clientY - d.y, d.v))
+      }}
+      onPointerCancel={() => {
+        drag.current = null
+        settle()
+      }}
+      onClick={() => {
+        if (dragged.current) {
+          dragged.current = false
+          return
+        }
+        onStage(next)
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+        e.preventDefault()
+        onStage(stageStep(stage, e.key === 'ArrowDown' ? 'smaller' : 'bigger'))
+      }}
+    >
+      <span className="h-1 w-10 rounded-full bg-line" />
+    </button>
   )
 }

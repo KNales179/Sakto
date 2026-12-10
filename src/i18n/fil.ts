@@ -243,6 +243,9 @@ export const fil: Dict = {
   tiltMap: 'I-tilt ang map',
   hideDetails: 'Itago ang details',
   showDetails: 'Details',
+  sheetLess: 'Paliitin',
+  sheetSmall: 'Pamasahe lang ang ipakita',
+  sheetFull: 'Ipakita lahat',
 
   // Welcome, tour and manual
   welcomeTitle: 'Welcome sa Sakto',
@@ -267,7 +270,7 @@ export const fil: Dict = {
   tour6Title: 'Settings at tulong',
   tour6Body: 'Language, map ng Lucena, Report at feedback, at Paano gamitin ang Sakto, kung saan puwede mong ulitin ang tour na ito.',
   tour7Title: 'Ayos ka na',
-  tour7Body: 'Kapag may route na, nasa taas ang pamasahe. I-tap ang Itago ang details para pamasahe at layo na lang ang makita, at pumili ng ibang daan kapag iba ang dinaanan ng driver.',
+  tour7Body: 'Kapag may route na, nasa taas ang pamasahe. I-drag pababa ang bar sa taas ng card para lumiit, pababa ulit para pamasahe na lang, at pataas para makita lahat.',
   manualTitle: 'Paano gamitin ang Sakto',
   manualTour: 'Ulitin ang tour',
   man1q: 'Paano mag-check ng pamasahe?',
@@ -280,8 +283,8 @@ export const fil: Dict = {
   man4a: 'Sa ilalim ng pamasahe, nakalista ang hanggang dalawa pang daan na may sariling pamasahe. I-tap ang isa sa listahan o sa map para makita ang presyo nito.',
   man5q: 'Paano gumagana ang trip mode?',
   man5a: 'I-tap ang Start trip pagsakay at End trip pagbaba. Susukatin ng Sakto ang biyahe gamit ang GPS, sasabihan ka kapag lumihis sa planned route, at ikukumpara ang pamasahe sa plano.',
-  man6q: 'Paano i-tilt ang map o itago ang details?',
-  man6a: 'Ang button sa kanang gilid ng map ang nagti-tilt nito into 3D at pabalik. Ang Itago ang details sa pamasahe ay nag-iiwan lang ng pamasahe at layo. Tatandaan ng Sakto ang dalawa.',
+  man6q: 'Paano i-tilt ang map o paliitin ang fare card?',
+  man6a: 'Ang button sa kanang gilid ng map ang nagti-tilt nito into 3D at pabalik. I-drag pababa ang bar sa taas ng fare card (o i-tap ito) para lumiit: unang nawawala ang details, tapos ang Mula at Papunta, at pamasahe na lang ang natitira. I-drag pataas para lumaki ulit. Tatandaan ng Sakto ang dalawa.',
   man7q: 'Kailangan ba ng internet?',
   man7a: 'Isang beses lang, para ma-download ang Lucena. Pagkatapos noon, gumagana na ang map, route, pamasahe at GPS kahit walang signal. Kusang nagda-download ang updates kapag online ka.',
 }
