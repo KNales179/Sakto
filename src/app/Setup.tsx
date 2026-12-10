@@ -1,6 +1,6 @@
 // First open: choose the language, then download the Lucena pack once (or wait for a connection to do it). The download
 // screen says what the pack brings and why, and ticks off each part as its file lands and passes its check.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ProgressRow } from '../brand/Loader.tsx'
 import { LogoMark } from '../brand/LogoMark.tsx'
 import { LUCENA_2914 } from '../fare/lucena-2914.ts'
@@ -56,6 +56,11 @@ export function PackStep({ download, onDone }: { download: (onProgress: (p: numb
   )
   const [landed, setLanded] = useState<ReadonlySet<string>>(() => new Set())
   const [attempt, setAttempt] = useState(0)
+  const start = useRef<HTMLButtonElement>(null)
+  // Done: wait for the rider to tap Start (it was too quick to read), and put focus on it.
+  useEffect(() => {
+    if (state.kind === 'done') start.current?.focus()
+  }, [state.kind])
 
   useEffect(() => {
     const back = () => setAttempt((a) => a + 1)
@@ -79,7 +84,6 @@ export function PackStep({ download, onDone }: { download: (onProgress: (p: numb
       .then(() => {
         if (!live) return
         setState({ kind: 'done' })
-        setTimeout(onDone, 900)
       })
       .catch((e: Error) => live && setState(navigator.onLine ? { kind: 'error', message: e.message } : { kind: 'offline' }))
     return () => {
@@ -118,6 +122,11 @@ export function PackStep({ download, onDone }: { download: (onProgress: (p: numb
           title={state.kind === 'done' ? t('packReady') : t('downloadingPack')}
           detail={progressText}
         />
+      )}
+      {state.kind === 'done' && (
+        <button ref={start} type="button" onClick={onDone} className="rounded-full bg-blue py-3.5 font-semibold text-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue">
+          {t('setupStart')}
+        </button>
       )}
       {state.kind === 'error' && (
         <>

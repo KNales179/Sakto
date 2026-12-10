@@ -26,11 +26,11 @@ import { TripTracker } from '../trip/track.ts'
 import { FareCard, priceOf, useFareSwitches } from './FareCard.tsx'
 import { gpsAfterError, SLOW_FIX_MS, useLocation, useWakeLock, type TripGps } from './location.ts'
 import { PlaceIcon } from './PlaceIcon.tsx'
-import { GearIcon, IconButton, MoonIcon, SunIcon, SwapIcon, Switch } from './ui.tsx'
+import { storedTilt, storeTilt, viewFor } from '../map/tilt.ts'
+import { GearIcon, IconButton, MoonIcon, SunIcon, SwapIcon, Switch, TiltIcon } from './ui.tsx'
 
 let protocolAdded = false
 const CENTRE: LonLat = [121.6172, 13.9318]
-const VIEW = { pitch: 55, bearing: -17 }
 const SRC = 'sakto-route'
 // During and after a planned trip, the planned route stays on the map as a dashed line under the road taken.
 const PLAN = 'sakto-plan'
@@ -132,6 +132,16 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
     setLine(ways[i].coords, false)
   }
   const loc = useLocation()
+  // Flat and north-up unless the rider tilts it; remembered for next time.
+  const [tilted, setTilted] = useState(storedTilt)
+  const view = useRef(viewFor(tilted))
+  const toggleTilt = () => {
+    const next = !tilted
+    setTilted(next)
+    storeTilt(next)
+    view.current = viewFor(next)
+    mapRef.current?.easeTo({ ...view.current, duration: prefersReducedMotion() ? 0 : 700 })
+  }
   const gpsAt = loc.state.kind === 'on' ? loc.state.at : null
   // Which field has its result list open: the swap button steps aside so it never covers a result.
   const [lists, setLists] = useState({ start: false, end: false })
@@ -156,7 +166,7 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
       style: lucenaStyle(base, theme.current),
       center: CENTRE,
       zoom: 14.6,
-      ...VIEW,
+      ...view.current,
       maxPitch: 70,
       maxBounds: [
         [121.48, 13.7],
@@ -302,7 +312,7 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
     const pad = { top: 96, bottom: Math.min(covered + 20, H - 96 - 80), left: 48, right: 48 }
     const first = map.cameraForBounds(
       coords.reduce((bb, c) => bb.extend(c), new LngLatBounds(coords[0], coords[0])),
-      { padding: pad, bearing: VIEW.bearing, maxZoom: 17 },
+      { padding: pad, bearing: view.current.bearing, maxZoom: 17 },
     )
     if (!first?.center || first.zoom === undefined) return
     // MapLibre frames bounds as if the map were flat; tilted, the near end of a route comes out bigger and lower, under
@@ -312,7 +322,7 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
     let center = LngLat.convert(first.center)
     let zoom = first.zoom
     for (let i = 0; i < 4; i++) {
-      map.jumpTo({ center, zoom, ...VIEW })
+      map.jumpTo({ center, zoom, ...view.current })
       const pts = coords.map((c) => map.project(c))
       const [x0, x1] = [Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x))]
       const [y0, y1] = [Math.min(...pts.map((p) => p.y)), Math.max(...pts.map((p) => p.y))]
@@ -325,7 +335,7 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
       if (zoom === 17) break
     }
     map.jumpTo(was)
-    map.easeTo({ center, zoom, ...VIEW, duration: prefersReducedMotion() ? 0 : 1100, easing: gsap.parseEase('power3.inOut') as (t: number) => number })
+    map.easeTo({ center, zoom, ...view.current, duration: prefersReducedMotion() ? 0 : 1100, easing: gsap.parseEase('power3.inOut') as (t: number) => number })
   }, [])
 
   // ---- the planned route stays on the map, dashed, while a planned trip and its result are on screen ----
@@ -445,7 +455,7 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
     if (which === 'start') setStart(pt)
     else setEnd(pt)
     sheet.current?.scrollTo({ top: 0 })
-    mapRef.current?.easeTo({ center: pt.at, zoom: 15.5, ...VIEW, duration: prefersReducedMotion() ? 0 : 900 })
+    mapRef.current?.easeTo({ center: pt.at, zoom: 15.5, ...view.current, duration: prefersReducedMotion() ? 0 : 900 })
   }
   const swap = () => {
     setStart(end)
@@ -460,7 +470,7 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
 
       {mode.kind !== 'trip' && (
         <div className="absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex items-start gap-2">
-          <div className="flex min-h-11 flex-1 flex-col justify-center rounded-[22px] bg-panel px-4 py-2 shadow-[0_6px_18px_rgb(0_0_0/0.14)]">
+          <div data-tour="location" className="flex min-h-11 flex-1 flex-col justify-center rounded-[22px] bg-panel px-4 py-2 shadow-[0_6px_18px_rgb(0_0_0/0.14)]">
             <label className="flex items-center justify-between gap-3 text-sm font-medium">
               {t('useMyLocation')}
               <Switch on={loc.enabled} onChange={loc.setEnabled} label={t('useMyLocation')} />
@@ -473,11 +483,24 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
           <IconButton label={t(dark ? 'lightMode' : 'darkMode')} onClick={() => setTheme(dark ? 'light' : 'dark')}>
             {dark ? <SunIcon /> : <MoonIcon />}
           </IconButton>
-          <IconButton label={t('settings')} onClick={onSettings}>
+          <IconButton label={t('settings')} onClick={onSettings} tour="settings">
             <GearIcon />
           </IconButton>
         </div>
       )}
+
+      {/* Tilt: on the map's right edge, under the map credit, in every mode. */}
+      <button
+        type="button"
+        data-tour="tilt"
+        aria-pressed={tilted}
+        aria-label={t('tiltMap')}
+        title={t('tiltMap')}
+        onClick={toggleTilt}
+        className={`absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+6rem)] right-3 z-10 grid h-11 w-11 place-items-center rounded-full shadow-[0_6px_18px_rgb(0_0_0/0.14)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue ${tilted ? 'bg-blue text-panel' : 'bg-panel text-ink'}`}
+      >
+        <TiltIcon />
+      </button>
 
       <div
         ref={sheet}
@@ -505,7 +528,7 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
         ) : (
           <div className="flex flex-col gap-3">
             {!(outcome?.kind === 'route') && <h2 className="font-display text-lg font-semibold">{t('whereTo')}</h2>}
-            <div className="relative flex flex-col gap-2">
+            <div data-tour="fields" className="relative flex flex-col gap-2">
               <SearchField which="start" tone="blue" label={t('from')} value={start} placeholder={t('fromPlaceholder')} search={search} onPick={(p) => pickPlace('start', p)} from={searchFrom('start', start?.at ?? null, gpsAt)} mapCenter={mapCenter} onListChange={onListChange} />
               <SearchField which="end" tone="red" label={t('to')} value={end} placeholder={t('toPlaceholder')} search={search} onPick={(p) => pickPlace('end', p)} from={searchFrom('end', start?.at ?? null, gpsAt)} mapCenter={mapCenter} onListChange={onListChange} />
               {start && end && !lists.start && !lists.end && (
@@ -544,7 +567,7 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
               </FareCard>
             )}
             {!outcome && (
-              <div className="flex flex-col gap-1.5 border-t border-line pt-3">
+              <div data-tour="meter" className="flex flex-col gap-1.5 border-t border-line pt-3">
                 <h3 className="text-sm font-semibold">{t('meterTitle')}</h3>
                 <button type="button" onClick={() => setMode({ kind: 'trip', meter: true })} className="rounded-full border-2 border-blue py-2.5 font-semibold text-blue">
                   {t('startMeter')}

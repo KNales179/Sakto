@@ -9,13 +9,16 @@ export async function pick(page: Page, name: 'From' | 'To', query: string, place
   await page.getByRole('option', { name: place }).first().click()
 }
 
-export async function openApp(page: Page) {
+/** Downloads Lucena on a fresh browser and opens the map. The welcome card is skipped unless the test wants it. */
+export async function openApp(page: Page, tour: 'skip' | 'keep' = 'skip') {
   await page.goto('/app')
   await page.getByTestId('splash').click() // a tap skips the splash
   await expect(page.getByTestId('splash')).toHaveCount(0)
   await page.getByRole('button', { name: 'English' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByText('Lucena is ready offline')).toBeVisible({ timeout: 60_000 })
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  if (tour === 'skip') await page.getByRole('button', { name: 'Skip for now' }).click()
   await expect(page.getByText('Where to?')).toBeVisible({ timeout: 30_000 })
 }
 

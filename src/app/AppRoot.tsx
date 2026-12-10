@@ -10,6 +10,8 @@ import { MapScreen } from './MapScreen.tsx'
 import { PACK_BASE, usePack } from './pack.ts'
 import { Settings } from './Settings.tsx'
 import { LanguageStep, PackStep } from './Setup.tsx'
+import { Tour, WelcomeCard } from './Tour.tsx'
+import { markTourSeen, tourSeen } from './tour.ts'
 
 export default function AppRoot() {
   const { t } = useI18n()
@@ -21,6 +23,13 @@ export default function AppRoot() {
   const [packStep, setPackStep] = useState(false)
   const [search, setSearch] = useState<PlaceSearch | null>(null)
   const [bgUpdate, setBgUpdate] = useState<number | null>(null)
+  // The tour is offered once, on the map, after the first setup; Settings can start it again.
+  const [offerTour, setOfferTour] = useState(() => !tourSeen())
+  const [touring, setTouring] = useState(false)
+  const endOffer = () => {
+    markTourSeen()
+    setOfferTour(false)
+  }
 
   useEffect(() => {
     if (pack.status === 'missing') setPackStep(true)
@@ -75,6 +84,11 @@ export default function AppRoot() {
         <Settings
           manifest={pack.manifest}
           onBack={() => setSettings(false)}
+          onTour={() => {
+            setSettings(false)
+            // Start once Settings is gone and the map screen is the one on top.
+            requestAnimationFrame(() => setTouring(true))
+          }}
           update={pack.update}
           remove={async () => {
             await pack.remove()
@@ -97,6 +111,17 @@ export default function AppRoot() {
           </button>
         </div>
       )}
+
+      {offerTour && ready && mapReady && !splash && !settings && !touring && (
+        <WelcomeCard
+          onSkip={endOffer}
+          onTour={() => {
+            endOffer()
+            setTouring(true)
+          }}
+        />
+      )}
+      {touring && <Tour onClose={() => setTouring(false)} />}
 
       {splash && <Splash ready={splashReady} onDone={() => setSplash(false)} />}
     </>

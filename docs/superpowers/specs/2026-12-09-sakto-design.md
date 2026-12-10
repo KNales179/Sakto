@@ -22,8 +22,8 @@ Success means the app does three things:
 
 - A fair tricycle fare for any trip inside Lucena City, worked out from the road route, not a straight line.
 - Fully offline after a one-time download of the Lucena pack. Nothing the app does needs a connection after that.
-- A tilted 3D map, as in Resolve UK.
-- The breakdown of the fare is always visible:
+- A 3D map that can tilt, as in Resolve UK. Since 2026-12-11 (owner) it starts flat; a round button on the right side of the map tilts it (pitch 55°, bearing −17°) and back, and the choice is saved on the phone (`sakto.tilt`).
+- The breakdown of the fare is one tap away. It shows by default; "Hide details" folds the card to the fare and the distance (owner, 2026-12-11), and the choice is saved (`sakto.fare-details`). The breakdown has:
   - the base fare and the distance it covers
   - the rate per km after that, and the number of km charged
   - the 20% discount for students, seniors and PWDs, when it is switched on
@@ -134,6 +134,8 @@ It is a long, detailed page in the spirit of FiCo's landing page, with these sec
 
 On a phone the Filipino header button says "Buksan" (its full name stays "Buksan ang Sakto" for screen readers), so the header fits on one line at 360 px.
 
+On a wide screen (1024 px and up, owner 2026-12-11) the page is up to 72 rem wide and each section is two columns: its heading on the left, which stays in view while the section scrolls, and its content on the right. Header, hero and footer share that width.
+
 **Credit, disclaimer and feedback** (owner, 2026-12-11: "add a disclaimer and my name onto it and report and feedback somewhere", credited the way their other projects do it)
 
 - The credit follows FiCo's Credits page: **Built by IBell (Ivhel)**, a link to the portfolio (https://nales-portfolio-v2.vercel.app/), the contact address ibelldev179@gmail.com, and "© {year} IBell. All rights reserved."
@@ -148,7 +150,7 @@ On a phone the Filipino header button says "Buksan" (its full name stays "Buksan
   - "Send by email" opens the email ready to send. The subject is in English ("Sakto: Wrong fare"), and the app version, the Lucena map version and the language go under the message.
   - It says plainly that IBell will see the sender's email address. The address can be copied for phones with no email app.
 - No privacy policy or terms pages: there are no accounts, no server and nothing collected. The "Offline and private" section and the disclaimer say what those pages would.
-- No onboarding tour: the first open stays as the language choice and the one-time Lucena download.
+- No onboarding screens before the map. The owner later asked (2026-12-11) for a short tour after the first open, built the way FiCo's works: see **The tour and the manual** under The app.
 
 ### The app
 
@@ -159,7 +161,8 @@ On a phone the Filipino header button says "Buksan" (its full name stays "Buksan
 3. If the Lucena pack isn't on the device yet, the download screen says what is downloading and why (added 2026-12-10, at the owner's request):
    - Why, in one line: Sakto keeps Lucena on the phone, so fares, routes and search work with no signal or load, and it downloads once (with the size).
    - What, as a list that ticks off each part once its file has landed and passed its check: the map of Lucena, the roads (to measure each ride), the places to search, the fare table (City Ordinance No. 2914, s. 2025) and the city limits.
-   - The loading bar below: "Downloading Lucena · 35%" with "1.0 of 2.9 MB" (Filipino: "Dina-download ang Lucena", "1.0 sa 2.9 MB"). It ends with "Lucena is ready offline".
+   - The loading bar below: "Downloading Lucena · 35%" with "1.0 of 2.9 MB" (Tagalog: "Dina-download ang Lucena", "1.0 sa 2.9 MB"). It ends with "Lucena is ready offline".
+   - Then a **Start** button (Tagalog "Simulan na") opens the map. It no longer jumps in on its own, which the owner found too fast (2026-12-11). The button takes focus.
 4. If there's no connection on first open, the same list shows, and the app says Sakto needs a connection once to download Lucena and starts on its own when the connection comes back.
 
 **Settings**
@@ -167,7 +170,9 @@ On a phone the Filipino header button says "Buksan" (its full name stays "Buksan
 Settings open from a small button on the map screen. They hold:
 - **Language:** English / Filipino. It changes immediately, with no reload.
 - **Lucena pack:** its version, size and date; "Check for update"; and "Delete" (which brings back the download step).
+- **How Sakto works** (the manual): "Take the tour again", then seven short questions and answers that open in place (checking a fare, what the numbers mean, regular or special, another road, trip mode, tilt and hide details, internet).
 - **Report & feedback:** the same form as the public page, with the phone's Lucena map version in the report.
+- On a wide screen (1024 px and up) Settings is two columns: language, map, manual and About on the left; feedback and the disclaimer on the right.
 - **About:** the fare source details, "Built by IBell (Ivhel)" with the portfolio and email, OSM attribution, and the app version (when the build was made), so anyone can tell whether their phone has the latest update.
 - **Disclaimer**, and "© {year} IBell. All rights reserved." at the bottom. The installed app never shows the public page, so these must live here too.
 
@@ -183,10 +188,17 @@ Settings open from a small button on the map screen. They hold:
 - The public page has the same English / Filipino switch. It starts in the browser's language and shares the stored choice with the app when they're on the same site.
 - Place names come from OSM as they are, in either language.
 - Text lives in one dictionary per language, so a later language is just another file. The Filipino copy is reviewed by the owner.
+- Since 2026-12-11 (owner) the Filipino copy is everyday Taglish, the way people in Lucena actually talk: English words riders already use stay English (location, map, route, trip, Start trip, Settings), the rest is Tagalog. It is still labelled "Tagalog" everywhere.
+
+**The tour and the manual** (added 2026-12-11, after FiCo)
+
+- The first time the map opens, a card offers a quick tour ("Take the tour" / "Skip for now"). Either answer is remembered (`sakto.tour`), so it never asks again.
+- The tour is seven steps: a welcome, the location switch, the From and To fields, the meter, the tilt button, Settings, and a closing note on the fare card. Each step dims the screen except a gold-ringed spotlight on its control, with a bubble that has Skip, Back, Next (Done on the last) and "2 of 7". Escape closes it; the arrow keys step. A step whose control isn't on screen is left out.
+- Settings → How Sakto works → "Take the tour again" replays it.
 
 **The map screen**
 
-This is the main screen. The only others are first setup and Settings. A tilted 3D MapLibre map of Lucena sits behind floating controls:
+This is the main screen. The only others are first setup and Settings. A 3D MapLibre map of Lucena (flat until the rider tilts it) sits behind floating controls:
 
 - At the top: the **Use my location** switch.
 - At the bottom: a sheet that starts as "Where to?" and becomes the fare card once there's a trip.

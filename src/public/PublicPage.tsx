@@ -63,12 +63,13 @@ function Reveal({ children, className = '' }: { children: ReactNode; className?:
 function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   const heading = useId()
   return (
-    <section id={id} aria-labelledby={heading} className="mx-auto w-full max-w-3xl scroll-mt-20 px-6 py-12 sm:py-16">
-      <Reveal>
-        <h2 id={heading} className="mb-5 font-display text-2xl leading-tight font-semibold text-balance sm:text-3xl">
+    <section id={id} aria-labelledby={heading} className="mx-auto w-full max-w-3xl scroll-mt-20 px-6 py-12 sm:py-16 lg:max-w-6xl">
+      {/* Wide screens: the heading in its own column, so the page fills the width while lines stay readable. */}
+      <Reveal className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:gap-16">
+        <h2 id={heading} className="mb-5 font-display text-2xl leading-tight font-semibold text-balance sm:text-3xl lg:sticky lg:top-24 lg:mb-0 lg:self-start">
           {title}
         </h2>
-        <div className="flex flex-col gap-4 text-[17px] leading-relaxed text-ink/85">{children}</div>
+        <div className="flex min-w-0 flex-col gap-4 text-[17px] leading-relaxed text-ink/85">{children}</div>
       </Reveal>
     </section>
   )
@@ -92,7 +93,7 @@ export default function PublicPage() {
   return (
     <div className="min-h-full bg-bg text-ink">
       <header className="sticky top-0 z-10 border-b border-line/60 bg-bg/85 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
           <div className="flex items-center gap-2.5">
             <LogoMark size={30} />
             <span className="font-display text-lg font-bold tracking-[-0.5px]">{t('appName')}</span>
@@ -109,7 +110,7 @@ export default function PublicPage() {
       </header>
 
       {/* 1. Hero */}
-      <section className="mx-auto grid max-w-5xl items-center gap-10 px-6 pt-12 pb-10 sm:grid-cols-[1.3fr_1fr] sm:pt-20">
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 pt-12 pb-10 sm:grid-cols-[1.3fr_1fr] sm:pt-20">
         <div className="flex flex-col gap-5">
           <p className="font-display text-sm font-semibold tracking-wide text-red uppercase">{t('tagline')}</p>
           <h1 className="font-display text-4xl leading-[1.08] font-bold tracking-[-1px] sm:text-5xl">{t('pubHeroTitle')}</h1>
@@ -266,7 +267,7 @@ export default function PublicPage() {
 
       {/* 12. Footer: who built it, the map credit */}
       <footer className="mt-6 border-t border-line/60">
-        <div className="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-start sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
               <LogoMark size={26} />

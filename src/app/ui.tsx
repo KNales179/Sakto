@@ -74,9 +74,9 @@ export function Modal({ title, onClose, closeLabel, children }: { title: string;
   )
 }
 
-export function IconButton({ label, onClick, children, className = '' }: { label: string; onClick: () => void; children: ReactNode; className?: string }) {
+export function IconButton({ label, onClick, children, className = '', tour }: { label: string; onClick: () => void; children: ReactNode; className?: string; tour?: string }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} className={`grid h-11 w-11 flex-none place-items-center rounded-full bg-panel text-ink shadow-[0_6px_18px_rgb(0_0_0/0.14)] ${className}`}>
+    <button type="button" data-tour={tour} aria-label={label} title={label} onClick={onClick} className={`grid h-11 w-11 flex-none place-items-center rounded-full bg-panel text-ink shadow-[0_6px_18px_rgb(0_0_0/0.14)] ${className}`}>
       {children}
     </button>
   )
@@ -92,6 +92,14 @@ export const SunIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <circle cx="12" cy="12" r="4" />
     <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+  </svg>
+)
+
+/** A plane seen in perspective: the tilted, 3D map. */
+export const TiltIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M7.5 7h9l4.5 11H3z" />
+    <path d="M5.2 12.5h13.6M12 7v11" />
   </svg>
 )
 

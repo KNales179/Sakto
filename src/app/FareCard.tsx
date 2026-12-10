@@ -28,6 +28,24 @@ export function useFareSwitches(): FareSwitches {
   return { trip, discounted, setTrip, setDiscounted }
 }
 
+/** Whether the card shows its details (roads, switches, breakdown, source) or only the fare and the distance.
+ *  Remembered on the phone, so a rider who folds them away keeps them folded. */
+const DETAILS_KEY = 'sakto.fare-details'
+export function detailsOpen(storage: Storage | undefined = globalThis.localStorage): boolean {
+  try {
+    return storage?.getItem(DETAILS_KEY) !== 'hidden'
+  } catch {
+    return true
+  }
+}
+export function storeDetailsOpen(open: boolean, storage: Storage | undefined = globalThis.localStorage): void {
+  try {
+    storage?.setItem(DETAILS_KEY, open ? 'shown' : 'hidden')
+  } catch {
+    /* private mode */
+  }
+}
+
 export const priceOf = (distanceM: number, s: Pick<FareSwitches, 'trip' | 'discounted'>) => fareBreakdown(TABLE, distanceM, s.trip, s.discounted).total
 
 /**
@@ -52,6 +70,12 @@ export function FareCard({ distanceM, switches, planned, ways, way = 0, onWay, c
   const diff = p ? Math.round((b.total - p.total) * 100) / 100 : 0
   const amount = useRef<HTMLSpanElement>(null)
   const shown = useRef({ v: 0 })
+  const [open, setOpen] = useState(detailsOpen)
+  const detailsId = useId()
+  const toggle = () => {
+    storeDetailsOpen(!open)
+    setOpen(!open)
+  }
 
   useEffect(() => {
     const el = amount.current!
@@ -67,6 +91,7 @@ export function FareCard({ distanceM, switches, planned, ways, way = 0, onWay, c
 
   return (
     <div className="flex flex-col gap-3">
+      <div>
       <div className="flex items-end justify-between gap-3">
         <div>
           <div className="font-display text-[34px] leading-none font-bold tracking-tight text-ink">
@@ -78,8 +103,28 @@ export function FareCard({ distanceM, switches, planned, ways, way = 0, onWay, c
             {trip === 'regular' ? t('perPassenger') : t('perTrip')} · {t('byRoad', { km: (distanceM / 1000).toFixed(2) })}
           </div>
         </div>
-        <div className="flex-none rounded-full bg-gold/25 px-3 py-1 text-xs font-semibold whitespace-nowrap text-ink">{t('chargedAs', { km: b.chargedKm })}</div>
+        <div className="flex flex-none flex-col items-end gap-2">
+          <button
+            type="button"
+            data-tour="details"
+            aria-expanded={open}
+            aria-controls={detailsId}
+            onClick={toggle}
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-medium text-blue ring-1 ring-line hover:bg-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+          >
+            {t(open ? 'hideDetails' : 'showDetails')}
+            <svg aria-hidden viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}>
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </button>
+          <div className="rounded-full bg-gold/25 px-3 py-1 text-xs font-semibold whitespace-nowrap text-ink">{t('chargedAs', { km: b.chargedKm })}</div>
+        </div>
       </div>
+
+      {/* Folds to nothing, smoothly; folded details can't be reached by Tab or a screen reader. */}
+      <div id={detailsId} inert={!open} className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+      <div className="min-h-0 overflow-hidden">
+      <div className="flex flex-col gap-3 pt-3">
 
       {p && (
         <div className="rounded-2xl border border-line px-3.5 py-2.5 text-sm">
@@ -139,6 +184,10 @@ export function FareCard({ distanceM, switches, planned, ways, way = 0, onWay, c
       <button type="button" onClick={() => setSheet('source')} className="text-left text-xs text-ink/60 underline-offset-2 hover:underline">
         {t('sourceLine', { ordinance: TABLE.source.ordinance, year: TABLE.source.series, date: formatDate(TABLE.source.checked, lang) })} · {t('roundingNote')}
       </button>
+      </div>
+      </div>
+      </div>
+      </div>
 
       {children}
 
