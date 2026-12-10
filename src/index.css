@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/dm-sans";
+
+:root {
+  color-scheme: light dark;
+  --bg: #f6f5f2;
+  --ink: #0c1b3d;
+  --blue: #0038a8;
+  --red: #ce1126;
+  --gold: #fcd116;
+  --panel: #ffffff;
+  --line: #e4e0d6;
+  --a1: #0038a8; --a2: #2f63e0; --c1: #ffe76a; --c2: #fcd116; --c3: #e3ad0e;
+  --edge: #a87a00; --rim: #d6a200; --glyph: #7a5600; --spark: #f5b700;
+}
+/* data-theme is set in index.html before the first paint (src/lib/theme.ts keeps it current). */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a1022;
+  --ink: #eef1f8;
+  --blue: #6f95ff;
+  --red: #ff4a5c;
+  --gold: #ffd84a;
+  --panel: #141d38;
+  --line: #232d4d;
+  --a1: #4f7dff; --a2: #9db8ff; --c1: #fff08f; --c2: #ffd84a; --c3: #e9b420;
+  --edge: #b8890f; --rim: #e2b22e; --glyph: #6e5000; --spark: #ffd84a;
+}
+
+@theme {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-blue: var(--blue);
+  --color-red: var(--red);
+  --color-gold: var(--gold);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --font-display: "Unbounded Variable", sans-serif;
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+}
+
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+.tabular { font-variant-numeric: tabular-nums; }
+.fb { transform-box: fill-box; transform-origin: center; }
+.maplibregl-ctrl-attrib { font-size: 10px; }
+.maplibregl-map .maplibregl-ctrl-top-right { top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.25rem); }

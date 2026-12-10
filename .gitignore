@@ -1,0 +1,23 @@
+node_modules
+dist
+tools/
+data/cache/
+playwright-report/
+test-results/
+.superpowers/
+
+# Local tool and editor files
+.claude/settings.local.json
+graphify-out/
+.vscode/
+.idea/
+
+# Secrets and logs
+.env
+.env.*
+*.log
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
