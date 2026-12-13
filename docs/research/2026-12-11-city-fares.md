@@ -74,7 +74,17 @@ ordinance text or the city's own fare card was read; **news** means only news re
   - https://www.citysurv.com/angeles-city-implements-new-tricycle-fare-matrix/
   - https://sunstar.com.ph/article/130541/business/angeles-govt-issues-3000-fare-matrix-for-passenger-trikes (older)
 
-## Quezon City — news only
+## Quezon City — primary (the signed ordinance, read from the scan on 2026-12-11)
+
+- Ordinance No. SP-3131, S-2022, amending the QC Tricycle Management Code (SP-2337, S-2014). Enacted 20 June 2022,
+  approved by the Mayor 28 July 2022. https://quezoncity.gov.ph/wp-content/uploads/2022/07/SP-3131-S-2022.pdf
+- Sec. 1 A, general public: **Regular trips ₱10 for the first km plus ₱2 for every km thereafter. Special trips ₱30
+  for the first km plus ₱5 for every km thereafter.** Sec. 1 B: 20% discount for seniors, PWDs and students.
+- Sec. 2: up to 4 passengers including the driver. Sec. 4: the Mayor may adjust fares whenever fuel prices move.
+- The ordinance doesn't say how a part of a km is counted, or say "per person" in Sec. 1 (the 2018 rate it cites in
+  the preamble was "per person for regular trips").
+
+## Quezon City — earlier news notes
 
 - **Ordinance No. SP-3131, S-2022**, amending the 2014 Tricycle Management Code (provisional fare rate, up to 4
   passengers including the driver, penalties). Listed by the city dated 28 July 2022; matrix in effect 19 Sept 2022.
@@ -155,12 +165,16 @@ ordinance text or the city's own fare card was read; **news** means only news re
 
 - **Caloocan:** City Ordinance 2022-017, ₱15 for the first km per passenger (step not given). Free rides from
   6 April 2026. https://www.pna.gov.ph/articles/1184108
-- **Muntinlupa:** Ordinance 2024-171, ₱12 minimum (step not given). Earlier (2022): ₱10 for the first 4 km +
-  ₱1/km. https://mb.com.ph/2024/5/7/muntinlupa-lgu-sets-minimum-tricycle-fare
+- **Muntinlupa — primary (signed ordinance, read from the scan):** Kautusang Panlungsod 2024-171, enacted 25 March
+  2024, approved 19 April 2024. Sec. 4: regular fare ₱12 (the minimum); 20% off for seniors, students and PWD; special
+  trip based on the regular fare and the number of riders, by agreement. **Everything above the minimum follows each
+  TODA's own Uniform Fare Matrix per zone** (Sec. 5–6), so it's a route list, not a formula. Earlier (2022): ₱10 for
+  the first 4 km + ₱1/km. https://muntinlupacity.gov.ph/wp-content/uploads/2024/07/Ordinance-No.-2024-171.pdf
 - **Parañaque:** Ordinance 37-22 s. 2022, ₱12 minimum from 27 March 2023; special trip is triple (₱36).
 - **Valenzuela:** Ordinance 497 s. 2018 (oil-linked), ₱10 minimum + ₱1.50 per succeeding km from 19 June 2023.
 - **Taguig:** a separate fare matrix for each TODA (29 in District 1, 29 in District 2, 34 in EMBO), so a
   **route list**, not a formula. https://sites.google.com/view/taguigcity/transformative/transportation
+  (matrices: https://bit.ly/CITYOFTAGUIG_FAREMATRICES)
 - **Pasig, Malabon, Mandaluyong:** only pandemic-era rates (2020–2021), nothing current.
 - **Makati, Marikina, Pasay, Las Piñas, San Juan, Navotas:** no published fare table found.
 
@@ -169,7 +183,8 @@ ordinance text or the city's own fare card was read; **news** means only news re
 - **Davao City:** MTH Board Resolution 01-2020. ₱10 for the first **4 km**, +₱1/km; discounted ₱8, +₱0.80/km.
   Part-km rule and per-passenger/per-trip not stated. CTTMO reissued it 30 June 2026.
   https://davaocity.gov.ph/transportation-planning-traffic-management/cttmo-issues-fare-matrix-for-tricycles/
-- **Cagayan de Oro:** motorela fares tied to pump price (Ordinance 13431-2018 as amended): ₱12 / ₱13 / ₱14 by
+- **Cagayan de Oro:** motorela fares tied to pump price (Ordinance 13431-2018, amended by Ordinance 2026-224 on
+  23 March 2026: ₱10 while gasoline is ₱65.01–75.00, up in tiers to ₱14; https://cagayandeoro.gov.ph/index.php/item/3715-city-council-approves-key-ordinances-motorela-fare-hike.html): ₱12 / ₱13 / ₱14 by
   price band; 2026 report says ₱14 regular, ₱11 discounted. https://newsinfo.inquirer.net/?p=2200727
 - **Zamboanga City:** 2022 matrix ₱20 for the first **1 km** + ₱5/km (Ordinance 185 s. 1996 base; a newer
   "Ordinance 416" seen on tarps, unconfirmed). https://mb.com.ph/2022/8/11/zamboanga-city-cracks-down-vs-abusive-tricycle-drivers
@@ -184,11 +199,59 @@ ordinance text or the city's own fare card was read; **news** means only news re
 - **Tayabas (next to Lucena):** Ordinance 22-64, "new tricycle fare at ₱15 minimum" (from the PDF's file name;
   page dates conflict, 2022 vs 2025). The PDF itself not yet read.
   https://tayabas.gov.ph/sp/city-ordinances/ordinansa-na-nag-aawtorisa-sa-panibagong-taripa-ng-tricyle-naggtatakda-ng-lehitimong-bilang-ng-pasahero-sa-bawat-pagbiyahe-ng-nito-at-iba-pang-mga-kaugnay-na-alituntunin/
-- **Tuguegarao:** Ordinance 21-2018 (fares) amended in 2020–2021; amounts are in the PDFs, not yet read.
+- **Tuguegarao:** Ordinance 21-2018 (fares) amended in 2020–2021; the city site now serves a "launching" placeholder
+  instead of the PDFs, so the amounts couldn't be read.
   https://tuguegaraocity.gov.ph/public/files/issuances/2018/ORDINANCE/ORD.%20NO.%2021-2018.pdf
 - **Batangas City:** ₱12 for the first 2 km (old notice). https://batangascity.gov.ph/web/current-news/6358-fare-matrix-sa-mga-traysikel-ipatutupad-sa-batangas-city
 - **Naga City:** minimum ₱13 → ₱15, matrix left to the Public Safety Office. https://www2.naga.gov.ph/sp_ordinances/ordinance-no-2024-002/
 - **Nothing found:** Cebu City, Bacolod, Iligan, Butuan, Olongapo, Baguio (tricycles), Lipa, San Pablo.
+
+## Smaller cities and towns with a rule online (searched 2026-12-11)
+
+- **Bacoor, Cavite — primary (signed ordinance, read from the scan):** City Ordinance 256-2023, 16 January 2023,
+  "2023 Tricycle Fare Adjustment Ordinance". Fuel-indexed, per passenger, first **1 km**:
+  gasoline ₱40–50 → ₱8 (disc. ₱6), ₱51–60 → ₱10 (₱8), ₱61–70 → ₱12 (₱10), ₱71–80 → ₱14 (₱12), ₱81–90 → ₱16 (₱13).
+  Special trip (1–2 passengers, first km): ₱20 / 25 / 30 / 35 / 40 (disc. ₱16 / 20 / 24 / 28 / 32).
+  +₱2 per succeeding km regular, +₱5 special; 20% discount (seniors, PWD, students); +₱5 from 10 PM to 4 AM.
+  Max 3 passengers (2 in the sidecar, 1 behind the driver). Fine ₱3,000 and 60-day suspension. No band above ₱90.
+  https://bacoorcitysp.com/wp-content/PDF/ORD/2023/256-2023.pdf
+- **Calamba, Laguna — secondary:** City Ordinance 743 s. 2022: ₱15 per passenger for the first 2 km + ₱2/km,
+  max 4 passengers, 20% discount. https://ltoportal.net/calamba-city-public-order-and-safety-office-traffic-management-division/
+- **Cabanatuan, Nueva Ecija — community site, unconfirmed:** Ordinance 050-2026, per passenger, fuel bands from
+  ₱50–59.99 up to ₱150–159.99. At the lowest band ₱35 for the first **3 km** + ₱5 per km or part of a km; special
+  ₱70 first 3 km; discounted ₱28 + ₱4 (the site's poster says ₱5). Rappler says the draft is not yet in force.
+  https://pamasahe.bettercabanatuan.org/ ·
+  https://www.rappler.com/newsbreak/fact-check/new-cabanatuan-city-fare-matrix-ordinance-draft-not-yet-in-force/
+- **Tagbilaran, Bohol — news:** Ordinance 30-26 s. 2026, signed 17 July, in force 27 July 2026: ₱15 minimum +
+  ₱3 per succeeding km; discounted ₱12 + ₱2.40. Distance of the minimum not stated. SP may change the per-km
+  rate by resolution. https://theboholtribune.com/2026/07/19/tagbilaran-mayor-signs-p15-tricycle-minimum-fare/ ·
+  https://boholislandnews.com/2026/07/18/p15-minimum-tricycle-fare-in-tagbilaran-to-take-effect-on-july-27/
+- **Dumaguete — local guide site:** special ordinance (2011) + Resolution 16 s. 2015, fuel-indexed basic fare
+  ₱8 at gasoline ₱57.51–62.50 up to ₱14 at ₱117.51–122.50, +₱0.50 per started km; 2021 pandemic rate ₱15 first
+  2 km + ₱2/km. https://dumaguete.com/trikes-tricycle-rates-dumaguete/
+- **Ligao, Albay — news:** Ordinance 2022-007, fixed fare per route ₱12–₱50 (Poblacion–Binatagan ₱12,
+  Basag–Baligang ₱50). https://www.brigadanews.ph/bagong-fare-matrix-sa-tricycle-sa-lunsod-ng-ligao-ipapatupad-ngayon-araw/
+- **Imus, Cavite — news:** November 2021, ₱9.50 per person minimum + ₱1/km, special ₱28.50.
+  https://thecaviterising.com/normal-na-pasada-at-pamasahe-sa-imus-ibinalik-na/
+- **San Pedro, Laguna:** 2023, ₱15 first km + ₱1/km (search result only; page not read).
+- **Ormoc:** ₱10 minimum, drivers asking for more (April 2026).
+  https://www.gmanetwork.com/regionaltv/news/113625/tricycle-drivers-in-ormoc-seek-fare-increase/story/
+- **Batac:** ₱15 minimum with a ₱2.50 hike (PNA 1193999, now 404).
+- **Surigao City:** Ordinance 551 s. 2026, provisional increase; the council viewer would not open the text.
+- **Iba, Zambales — primary (signed ordinance, read from the scan), no amounts:** Ordinance 13-04 s. 2025,
+  "Revised Tricycle Code of Municipality of Iba", enacted 23 September 2025. The SB fixes fares per zone after a
+  public hearing (Sec. 5b); the code itself lists none. Fare list must be posted on the sidecar windshield (Sec. 20g).
+  9 colour-coded zones (Sec. 14): San Agustin violet, Amungan orange, Bangantalinga red, Sto. Rosario blue,
+  Sta. Barbara pink, Dirita-Baloguen green, Lipay Dingin Panibuatan brown, Poblacion yellow, Palanginan gray.
+  Drivers can't refuse any destination in Iba if the pickup is in their zone. Fines: overcharging ₱300 + sidecar
+  impounded, overloading ₱300, no posted matrix ₱200.
+  https://lguibazambales.com/wp-content/uploads/2026/07/ORD-13-04-S2025.pdf
+  Older COVID-era Ordinance No. 21 (search snippet only; the page wouldn't load): ₱15 under 1 km; Public Market to
+  Amungan ₱34, to Bangantalinga ₱28. https://www.ibazambales.gov.ph/ordinance-no-21/
+- **Weaker:** Laoag ₱11–₱15 (old); Antipolo Ord 2009-316 (old); towns Noveleta (Ord 204-2024), Mendez (2018,
+  ₱10 base), Prosperidad (Ord 264).
+- **Nothing found:** Dasmariñas, Tarlac City, San Jose del Monte, Santa Rosa, Biñan, Cabuyao, Tanauan, Sorsogon,
+  Calapan, Roxas City.
 
 ## How the logic differs
 
@@ -205,8 +268,8 @@ There is no national rule. Each city's council sets its own, and they fall into 
      trip for 1–2 riders.
    - Special/solo hire: Dagupan (₱30 solo, ₱25 each for two), Iloilo (₱50 solo minimum), QC (₱30 + ₱5/km),
      Parañaque (triple).
-   - Discount: 20% almost everywhere; **Angeles gives 80%**.
-2. **Fuel-indexed base:** the base fare changes with the pump price (Rosario 8 bands, CDO 3 bands, Iloilo tiers,
+   - Discount: 20% off everywhere we found (Angeles prints it as "80% of the fare", the same thing).
+2. **Fuel-indexed base:** the base fare changes with the pump price (Rosario 8 bands, Bacoor 5 bands, Cabanatuan 11 bands, Dumaguete, CDO 3 bands, Iloilo tiers,
    Valenzuela, Vigan +₱5 per ₱15, Victoria reverts below ₱60). This needs a "which band is in force" setting
    the app can't know offline; we'd ship the band the city last announced and say so.
 3. **Zone-based:** fare by area, not distance (Vigan; GenSan's CBD pays base only). Needs barangay/zone polygons.

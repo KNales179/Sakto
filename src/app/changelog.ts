@@ -18,6 +18,20 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.3.1',
+    date: '2026-12-13',
+    title: { en: 'The fare card follows your finger', fil: 'Sumusunod na sa daliri mo ang fare card' },
+    highlights: [
+      {
+        title: { en: 'Drag and see it change', fil: 'I-drag at makita agad' },
+        body: {
+          en: 'Dragging the bar on top of the fare card now grows or shrinks it as you drag: From and To and the details open and fold under your finger, then it settles on the nearest size when you let go. Before, it only moved and changed after you let go.',
+          fil: 'Pag-drag mo ng bar sa taas ng fare card, lumalaki o lumiliit na ito habang nagda-drag ka: bumubukas at tumitiklop ang From, To, at details kasabay ng daliri mo, tapos lalapat ito sa pinakamalapit na laki pagbitaw mo. Dati, gumagalaw lang ito at nagbabago pagbitaw na.',
+        },
+      },
+    ],
+  },
+  {
     version: '1.3.0',
     date: '2026-12-11',
     title: { en: 'Report a driver, and see what changed', fil: 'I-report ang driver, at makita ang mga bago' },

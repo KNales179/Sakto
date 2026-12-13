@@ -49,7 +49,7 @@ test('the map starts flat, and the tilt choice is remembered', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Tilt the map' })).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 })
 })
 
-test('the fare sheet drags between three sizes and keeps the last one', async ({ page }) => {
+test('the fare sheet opens and folds under the finger, settles on a size, and keeps it', async ({ page }) => {
   await openApp(page)
   await pick(page, 'From', 'perez park', /^Perez Park/)
   await pick(page, 'To', 'sm city', /^SM City Lucena/)
@@ -57,7 +57,7 @@ test('the fare sheet drags between three sizes and keeps the last one', async ({
   const handle = page.locator('[data-tour="handle"]')
   const details = page.locator('[data-tour="details"]')
   const fields = page.locator('[data-tour="fields"]')
-  const dragBy = async (dy: number) => {
+  const press = async () => {
     // The card may still be resizing from the last drag: press where the bar ends up, as a finger would.
     let last = -1
     await expect.poll(async () => {
@@ -70,23 +70,36 @@ test('the fare sheet drags between three sizes and keeps the last one', async ({
     const x = box.x + box.width / 2, y = box.y + box.height / 2
     await page.mouse.move(x, y)
     await page.mouse.down()
+    return { x, y }
+  }
+  const dragBy = async (dy: number) => {
+    const { x, y } = await press()
     for (let i = 1; i <= 10; i++) await page.mouse.move(x, y + (dy * i) / 10)
     await page.waitForTimeout(150) // stop before letting go, so it's a drag, not a flick
     await page.mouse.up()
   }
   const height = async (l: typeof fields) => (await l.evaluate((e) => e.parentElement!.getBoundingClientRect().height))
+  const full = async (fold: 'fields' | 'details') => page.locator(`[data-fold="${fold}"] > div`).evaluate((e) => e.scrollHeight)
+  const fieldsH = await full('fields'), detailsH = await full('details')
 
   // Full: details and From/To show.
   await expect(details).toHaveAttribute('aria-expanded', 'true')
   await expect(handle).toHaveAccessibleName('Show less')
 
-  // Drag down once: the details fold, From and To stay.
-  await dragBy(100)
+  // Drag down past the part of the details you can see (the sheet may be at its height limit, the rest scrolled
+  // away): they fold, From and To stay.
+  const seen = await page.locator('[data-fold="details"]').evaluate((d) => {
+    const sheet = document.querySelector('[data-tour="handle"]')!.parentElement!
+    const col = sheet.lastElementChild!
+    const after = col.getBoundingClientRect().bottom + parseFloat(getComputedStyle(sheet).paddingBottom) - d.getBoundingClientRect().bottom
+    return Math.min(d.getBoundingClientRect().height, sheet.getBoundingClientRect().bottom - after - d.getBoundingClientRect().top)
+  })
+  await dragBy(seen * 0.8)
   await expect(details).toHaveAttribute('aria-expanded', 'false')
   await expect.poll(() => height(fields)).toBeGreaterThan(40)
 
-  // Down again: only the fare is left.
-  await dragBy(100)
+  // Down again past From and To: only the fare is left.
+  await dragBy(fieldsH * 0.8)
   await expect(handle).toHaveAccessibleName('Show everything')
   await expect.poll(() => height(fields)).toBeLessThan(1)
   await expect(page.getByText(/^₱\d+\.\d\d$/).first()).toBeVisible()
@@ -98,8 +111,16 @@ test('the fare sheet drags between three sizes and keeps the last one', async ({
   await pick(page, 'To', 'sm city', /^SM City Lucena/)
   await expect(page.locator('[data-tour="handle"]')).toHaveAccessibleName('Show everything', { timeout: 30_000 })
 
-  // A long drag up brings everything back; the arrow keys step too.
-  await dragBy(-300)
+  // Mid-drag, before letting go, the sheet has already grown and From and To are opening.
+  const { x, y } = await press()
+  for (let i = 1; i <= 6; i++) await page.mouse.move(x, y - (fieldsH * 0.6 * i) / 6)
+  await expect.poll(() => height(fields)).toBeGreaterThan(fieldsH * 0.4)
+  await expect.poll(async () => { const box = (await handle.boundingBox())!; return box.y + box.height / 2 }).toBeLessThan(y - fieldsH * 0.4)
+  // Carry on up past the details and let go: everything shows.
+  for (let i = 1; i <= 6; i++) await page.mouse.move(x, y - fieldsH * 0.6 - ((fieldsH * 0.4 + detailsH * 0.8) * i) / 6)
+  await page.waitForTimeout(150)
+  await page.mouse.up()
+  // The arrow keys step too.
   await expect(details).toHaveAttribute('aria-expanded', 'true')
   await handle.focus()
   await page.keyboard.press('ArrowDown')

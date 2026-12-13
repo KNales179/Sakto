@@ -107,7 +107,7 @@ export function FareCard({ distanceM, switches, planned, ways, way = 0, onWay, o
       </div>
 
       {/* Folds to nothing, smoothly; folded details can't be reached by Tab or a screen reader. */}
-      <div id={detailsId} inert={!open} className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+      <div id={detailsId} data-fold="details" inert={!open} className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
       <div className="min-h-0 overflow-hidden">
       <div className="flex flex-col gap-3 pt-3">
 

@@ -26,7 +26,7 @@ import { TripTracker } from '../trip/track.ts'
 import { FareCard, priceOf, useFareSwitches } from './FareCard.tsx'
 import { gpsAfterError, SLOW_FIX_MS, useLocation, useWakeLock, type TripGps } from './location.ts'
 import { PlaceIcon } from './PlaceIcon.tsx'
-import { stageAfterDrag, stageStep, storedStage, storeStage, type Stage } from './sheet.ts'
+import { foldsAt, revealOf, stageAtReveal, stageStep, storedStage, storeStage, type Stage } from './sheet.ts'
 import { storedTilt, storeTilt, viewFor } from '../map/tilt.ts'
 import { GearIcon, IconButton, MoonIcon, SunIcon, SwapIcon, Switch, TiltIcon } from './ui.tsx'
 
@@ -551,7 +551,7 @@ export function MapScreen({ router, search, onSettings, onReady }: { router: Rou
           <div className="flex flex-col gap-3">
             {!(outcome?.kind === 'route') && <h2 className="font-display text-lg font-semibold">{t('whereTo')}</h2>}
             {/* At the smallest size From and To fold away, leaving just the fare. */}
-            <div inert={fieldsFolded} className={`grid transition-[grid-template-rows,margin] duration-300 ease-out motion-reduce:transition-none ${fieldsFolded ? '-mb-3 grid-rows-[0fr]' : 'grid-rows-[1fr]'}`}>
+            <div data-fold="fields" inert={fieldsFolded} className={`grid transition-[grid-template-rows,margin] duration-300 ease-out motion-reduce:transition-none ${fieldsFolded ? '-mb-3 grid-rows-[0fr]' : 'grid-rows-[1fr]'}`}>
             <div className={`min-h-0 ${fieldsFolded ? 'overflow-hidden' : ''}`}>
             <div data-tour="fields" className="relative flex flex-col gap-2">
               <SearchField which="start" tone="blue" label={t('from')} value={start} placeholder={t('fromPlaceholder')} search={search} onPick={(p) => pickPlace('start', p)} from={searchFrom('start', start?.at ?? null, gpsAt)} mapCenter={mapCenter} onListChange={onListChange} />
@@ -844,27 +844,66 @@ function TripPanel({ meter, plan, router, onLine, onFollow, onEnd }: { meter: bo
 }
 
 /**
- * The bar on top of the sheet. Drag it down for less, up for more; a tap steps down a size, and from the smallest
- * back to everything. The arrow keys step too. Before there's a route it's just the bar.
+ * The bar on top of the sheet. Dragging it opens and folds the sheet under the finger (From and To first, then the
+ * details) and lets go at the nearest size; a flick carries on to the next. A tap steps down a size, and from the
+ * smallest back to everything. The arrow keys step too. Before there's a route it's just the bar.
  */
+type Folds = { sheet: HTMLElement; fields: HTMLElement; details: HTMLElement; fieldsH: number; detailsH: number; start: number; room: number }
+
 function SheetHandle({ sheet, stage, onStage, active }: { sheet: React.RefObject<HTMLDivElement | null>; stage: Stage; onStage: (s: Stage) => void; active: boolean }) {
   const { t } = useI18n()
-  const drag = useRef<{ y: number; lastY: number; lastT: number; v: number; moved: boolean } | null>(null)
+  const drag = useRef<{ y: number; lastY: number; lastT: number; v: number; folds: Folds | null } | null>(null)
   const dragged = useRef(false) // a drag ends in a click too; that click shouldn't also step
+  const release = useRef(0)
   if (!active) return <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" />
 
-  const follow = (dy: number) => {
+  // The two folds, measured when a drag starts: how tall each is fully open, and how much the sheet shows now.
+  // At its height limit the sheet scrolls; the part scrolled out of sight isn't counted, so the sheet answers the
+  // finger from the first pixel instead of first folding what nobody can see.
+  const grab = (): Folds | null => {
     const el = sheet.current
-    if (!el) return
+    const fields = el?.querySelector<HTMLElement>('[data-fold="fields"]')
+    const details = el?.querySelector<HTMLElement>('[data-fold="details"]')
+    if (!el || !fields || !details) return null
+    clearTimeout(release.current)
+    const fieldsH = (fields.firstElementChild as HTMLElement).scrollHeight
+    const detailsH = (details.firstElementChild as HTMLElement).scrollHeight
+    const shown = Math.min(fieldsH, fields.getBoundingClientRect().height) + Math.min(detailsH, details.getBoundingClientRect().height)
+    for (const f of [fields, details]) {
+      f.style.transition = 'none'
+      ;(f.firstElementChild as HTMLElement).style.overflow = 'hidden'
+    }
     el.style.transition = 'none'
-    // Down follows the finger; up gives a little, since the sheet is only as tall as what's in it.
-    el.style.transform = `translateY(${dy > 0 ? dy : dy / 4}px)`
+    // Measured from where the content really ends: Chrome's scrollHeight also counts folded, clipped content.
+    const css = getComputedStyle(el)
+    const end = (el.lastElementChild as HTMLElement).getBoundingClientRect().bottom + parseFloat(css.paddingBottom)
+    const hidden = el.scrollTop + Math.max(0, end - el.getBoundingClientRect().bottom)
+    const limit = parseFloat(css.maxHeight)
+    const room = Number.isFinite(limit) ? limit - (el.clientHeight + hidden - shown) : Infinity
+    return { sheet: el, fields, details, fieldsH, detailsH, start: shown - Math.max(0, hidden), room }
   }
-  const settle = () => {
-    const el = sheet.current
-    if (!el) return
-    el.style.transition = prefersReducedMotion() ? '' : 'transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1)'
-    el.style.transform = ''
+  // Open each fold to what `reveal` px of sheet shows; below the smallest size the sheet itself gives a little.
+  const show = (f: Folds, reveal: number) => {
+    const o = foldsAt(reveal, f.fieldsH, f.detailsH)
+    f.fields.style.gridTemplateRows = `${o.fields}px`
+    // Folded, From and To also take back the gap below them (the class's -mb-3).
+    f.fields.style.marginBottom = `${f.fieldsH ? -12 * (1 - o.fields / f.fieldsH) : 0}px`
+    f.details.style.gridTemplateRows = `${o.details}px`
+    f.sheet.style.transform = reveal < 0 ? `translateY(${-reveal / 3}px)` : ''
+  }
+  // Ease to `stage`, then hand the folds back to their classes, which by then say the same thing.
+  const settle = (f: Folds, stage: Stage) => {
+    const ease = prefersReducedMotion() ? 'none' : '260ms cubic-bezier(0.2, 0.8, 0.2, 1)'
+    for (const el of [f.fields, f.details]) el.style.transition = ease === 'none' ? 'none' : `grid-template-rows ${ease}, margin ${ease}`
+    f.sheet.style.transition = ease === 'none' ? '' : `transform ${ease}`
+    show(f, revealOf(stage, f.fieldsH, f.detailsH))
+    release.current = window.setTimeout(() => {
+      for (const el of [f.fields, f.details]) {
+        el.style.transition = el.style.gridTemplateRows = el.style.marginBottom = ''
+        ;(el.firstElementChild as HTMLElement).style.overflow = ''
+      }
+      f.sheet.style.transition = f.sheet.style.transform = ''
+    }, ease === 'none' ? 0 : 300)
   }
   const next = stage === 'small' ? 'full' : stageStep(stage, 'smaller')
   const label = t(next === 'full' ? 'sheetFull' : next === 'less' ? 'sheetLess' : 'sheetSmall')
@@ -879,7 +918,7 @@ function SheetHandle({ sheet, stage, onStage, active }: { sheet: React.RefObject
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId)
         dragged.current = false
-        drag.current = { y: e.clientY, lastY: e.clientY, lastT: e.timeStamp, v: 0, moved: false }
+        drag.current = { y: e.clientY, lastY: e.clientY, lastT: e.timeStamp, v: 0, folds: null }
       }}
       onPointerMove={(e) => {
         const d = drag.current
@@ -888,20 +927,23 @@ function SheetHandle({ sheet, stage, onStage, active }: { sheet: React.RefObject
         d.v = (e.clientY - d.lastY) / dt
         d.lastY = e.clientY
         d.lastT = e.timeStamp
-        if (Math.abs(e.clientY - d.y) > 6) d.moved = true
-        if (d.moved) follow(e.clientY - d.y)
+        if (!d.folds && Math.abs(e.clientY - d.y) > 6) d.folds = grab()
+        if (d.folds) show(d.folds, d.folds.start - (e.clientY - d.y))
       }}
       onPointerUp={(e) => {
         const d = drag.current
         drag.current = null
-        if (!d?.moved) return
+        if (!d?.folds) return
         dragged.current = true
-        settle()
-        onStage(stageAfterDrag(stage, e.clientY - d.y, d.v))
+        const f = d.folds
+        const to = stageAtReveal(f.start - (e.clientY - d.y), f.fieldsH, f.detailsH, d.v, f.room)
+        settle(f, to)
+        onStage(to)
       }}
       onPointerCancel={() => {
+        const f = drag.current?.folds
         drag.current = null
-        settle()
+        if (f) settle(f, stage)
       }}
       onClick={() => {
         if (dragged.current) {

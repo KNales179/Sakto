@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { stageAfterDrag, stageStep, storedStage, storeStage } from '../../src/app/sheet.ts'
+import { foldsAt, revealOf, stageAtReveal, stageStep, storedStage, storeStage } from '../../src/app/sheet.ts'
 
 const memory = (init: Record<string, string> = {}) => {
   const m = new Map(Object.entries(init))
@@ -30,15 +30,39 @@ describe('the fare sheet has three sizes', () => {
     expect(stageStep('small', 'bigger')).toBe('less')
     expect(stageStep('full', 'bigger')).toBe('full')
   })
-  it('a short drag snaps back; a drag down shrinks it, a drag up grows it', () => {
-    expect(stageAfterDrag('full', 20, 0)).toBe('full')
-    expect(stageAfterDrag('full', 90, 0)).toBe('less')
-    expect(stageAfterDrag('full', 260, 0)).toBe('small')
-    expect(stageAfterDrag('small', -90, 0)).toBe('less')
-    expect(stageAfterDrag('small', -260, 0)).toBe('full')
+  // While a finger drags, the sheet opens and folds under it: From and To first, then the details.
+  // Here From and To are 100 px tall and the details 200 px, so the sheet can reveal 0 to 300 px.
+  it('knows how much each size shows', () => {
+    expect(revealOf('small', 100, 200)).toBe(0)
+    expect(revealOf('less', 100, 200)).toBe(100)
+    expect(revealOf('full', 100, 200)).toBe(300)
   })
-  it('a quick flick counts even when it is short', () => {
-    expect(stageAfterDrag('full', 25, 0.8)).toBe('less')
-    expect(stageAfterDrag('less', -25, -0.8)).toBe('full')
+  it('opens From and To first, then the details, as the drag goes up', () => {
+    expect(foldsAt(0, 100, 200)).toEqual({ fields: 0, details: 0 })
+    expect(foldsAt(60, 100, 200)).toEqual({ fields: 60, details: 0 })
+    expect(foldsAt(100, 100, 200)).toEqual({ fields: 100, details: 0 })
+    expect(foldsAt(180, 100, 200)).toEqual({ fields: 100, details: 80 })
+    expect(foldsAt(999, 100, 200)).toEqual({ fields: 100, details: 200 })
+    expect(foldsAt(-50, 100, 200)).toEqual({ fields: 0, details: 0 })
+  })
+  it('lets go at the nearest size', () => {
+    expect(stageAtReveal(30, 100, 200, 0)).toBe('small')
+    expect(stageAtReveal(70, 100, 200, 0)).toBe('less')
+    expect(stageAtReveal(190, 100, 200, 0)).toBe('less')
+    expect(stageAtReveal(210, 100, 200, 0)).toBe('full')
+  })
+  it('a flick carries on to the next size in its direction', () => {
+    expect(stageAtReveal(30, 100, 200, -0.8)).toBe('less') // flicked up
+    expect(stageAtReveal(120, 100, 200, -0.8)).toBe('full')
+    expect(stageAtReveal(280, 100, 200, 0.8)).toBe('less') // flicked down
+    expect(stageAtReveal(90, 100, 200, 0.8)).toBe('small')
+    expect(stageAtReveal(100, 100, 200, -0.8)).toBe('full') // already at a size: the flick goes past it
+    expect(stageAtReveal(100, 100, 200, 0.8)).toBe('small')
+  })
+  it('when the sheet hits its height limit, sizes past it count as where they show', () => {
+    // Room for 150 px: everything fills the sheet at 150, so a finger let go at 140 means everything.
+    expect(stageAtReveal(140, 100, 200, 0, 150)).toBe('full')
+    expect(stageAtReveal(140, 100, 200, 0)).toBe('less')
+    expect(stageAtReveal(110, 100, 200, 0, 150)).toBe('less')
   })
 })
